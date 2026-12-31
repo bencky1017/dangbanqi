@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>挡板棋 · Wall Race</title>
+<link rel="stylesheet" href="style.css?v=guide1">
+<header><div class="brand"><svg width="42" height="42" viewBox="0 0 42 42"><g transform="rotate(-24 21 21)" fill="#366cf5"><rect x="5" y="6" width="9" height="29" rx="4"/><rect x="19" y="6" width="9" height="29" rx="4"/><circle cx="36" cy="13" r="6" fill="#ff6454"/></g></svg>挡板棋 <small>WALL RACE</small></div>
+<button id="records" data-icon="history" aria-label="回放记录"><span>回放</span></button>
+<button id="settings" data-icon="settings" aria-label="设置"><span>设置</span></button>
+<button id="help" aria-label="玩法说明" data-icon="book"><span>玩法说明</span></button><button id="theme" aria-label="切换主题"></button></header>
+<main>
+<nav aria-label="对战模式"><button id="local" data-icon="users">同屏对战</button><button id="computer" data-icon="bot">人机对战</button><button id="online" data-icon="wifi">联机对战</button></nav>
+<div class="legend" aria-label="剩余挡板"><div><i class="ball"></i>蓝方<span id="blueCount"></span></div><div class="red"><i class="ball"></i>红方<span id="redCount"></span></div></div>
+<section class="arena">
+<div class="goal" data-icon="flag">蓝方老家</div>
+<div class="frame"><div id="board" class="board"></div></div>
+<div class="goal red" data-icon="flag">红方老家</div>
+</section>
+<aside class="panel">
+<div id="game">
+<div class="line status"><i class="ball" id="token"></i><h2 id="turn"></h2><select id="aiLevel" aria-label="AI 难度" hidden><option>初级</option><option>中级</option><option>高级</option></select><span id="round"></span></div>
+<hr>
+<h3>选择操作</h3>
+<div class="actions">
+<button data-mode="m"><div class="mini move"><i class="ball"></i><svg viewBox="0 0 24 24"><path d="M3 12H21M14 5L21 12L14 19"/></svg></div>移动小球</button>
+<button data-mode="h"><div class="mini horizontal"></div>横放挡板</button>
+<button data-mode="v"><div class="mini vertical"></div>竖放挡板</button>
+</div>
+<p id="tip" data-icon="info"></p>
+<button id="restart" data-icon="reset">重新开始</button>
+</div>
+<div id="lobby" hidden>
+<h2>联机对战</h2><p>创建房间，邀请好友一起对局</p>
+<button class="primary" id="create" data-icon="plus">创建房间</button>
+<div class="divider">或加入已有房间</div>
+<form><input id="code" placeholder="输入四位房间号" aria-label="房间号" maxlength="4" inputmode="numeric" pattern="[0-9]{4}" required><button>加入</button></form>
+<div class="line roomHeading"><b>我的房间</b><button id="refreshRooms" data-icon="reset">刷新</button></div>
+<div id="rooms"></div><p id="roomNote" role="status"></p>
+</div>
+<div id="room" hidden><div class="line roomInfo"><strong id="number"></strong><button id="invite" data-icon="link">复制邀请链接</button></div>
+<div id="waiting"><p id="players"></p><button class="primary" id="ready"></button></div></div>
+<div id="roomActions" hidden>
+<button id="backLobby">返回大厅</button>
+<button id="leave">退出房间</button>
+<button id="dissolve">解散房间</button>
+</div>
+</aside>
+</main>
+<dialog><div class="line"><h2 id="title"></h2><button id="close" class="close-btn" aria-label="关闭">×</button></div><div id="body"></div><button id="ok" class="primary">知道了</button></dialog>
+<dialog id="guide" aria-labelledby="guideTitle">
+<div class="line"><h2 id="guideTitle">玩法说明</h2><button data-dismiss class="close-btn" aria-label="关闭">×</button></div>
+<div class="guideModes" role="group" aria-label="选择玩法">
+<button data-guide="local" aria-controls="guideLocal">同屏对战</button>
+<button data-guide="computer" aria-controls="guideComputer">人机对战</button>
+<button data-guide="online" aria-controls="guideOnline">联机对战</button>
+</div>
+<div id="guideScroll" tabindex="0" role="region" aria-label="玩法正文">
+<section id="guideLocal">
+<h3 data-icon="users">两人共用一台设备</h3>
+<p>蓝方先手，从下方向上走。红方从上方向下走。棋盘方向固定，轮到谁就由谁操作。</p>
+<p>开局前可在「设置」里调整双方的挡板数。中途想换个玩法，可先在「回放」里保存进度，再点击「重新开始」。</p>
+</section>
+<section id="guideComputer" hidden>
+<h3 data-icon="bot">你执蓝先手，AI 执红</h3>
+<p>你走棋或放板后，AI 会自动行动。可在回合旁或「设置」中切换难度，下次 AI 行动时生效。</p>
+<ul>
+<li><b>初级</b>　AI 优先赶路，有路可走时不放挡板。</li>
+<li><b>中级</b>　AI 比较双方的路线，主动放板拦截。默认使用这档。</li>
+<li><b>高级</b>　AI 还会预判你下一步的走棋和挡板反击。</li>
+</ul>
+<p>人机对战可离线游玩。切换模式会暂停本局，回到人机对战即可继续。刷新页面会丢失当前棋局。</p>
+</section>
+<section id="guideOnline" hidden>
+<h3 data-icon="wifi">邀请好友联机</h3>
+<ol>
+<li>创建房间后，点击「复制邀请链接」发给好友，或让好友输入四位房间号。跨设备邀请需使用双方都能访问的游戏网址。</li>
+<li>房主可在开局前设置挡板数。双方点击「准备」后开局，修改数量后需要重新准备。</li>
+<li><b>房主先手。</b>双方都从下方控制蓝球，向上走。请根据回合提示操作。</li>
+</ol>
+<p><b>稍后继续</b>　选择「返回大厅」保留席位，下次用同一浏览器从「我的房间」进入。再来一局需要双方同意。</p>
+<p><b>退出或解散</b>　退出会结束本局。房主先退出时，另一人成为房主。最后一人退出或房主解散房间后，该房间的全部回放也会删除。</p>
+</section>
+<h3 data-icon="flag">三种模式通用规则</h3>
+<p><b>获胜条件</b>　先抵达自己老家的任意一格就赢。蓝方老家是最上面一排，红方老家是最下面一排。</p>
+<p><b>每回合二选一</b>　移动小球或放一块挡板。直跳和斜跳都算一次移动。</p>
+<ul>
+<li><b>移动</b>　点彩色圆点，上下左右走一格。不能穿过挡板或占用对方的格子。</li>
+<li><b>直跳</b>　两球上下或左右相邻，中间和对方身后都畅通时，可点双圈跳到对方身后一格。</li>
+<li><b>斜跳</b>　两球之间畅通，但对方身后的挡板挡住直跳时，可跳到对方侧面没有挡板阻隔的相邻格。仅靠棋盘边缘不能斜跳。</li>
+</ul>
+<p><b>放置挡板</b>　选择横放或竖放，点缝隙交点预览，再点同一位置确认。点其他交点可调整，切回「移动小球」可取消预览。</p>
+<p>每人默认 10 块，可设为 1～72 块。每块长两格，双方都不能穿过。挡板可以交叉，不能重叠，必须给双方留下回家的路。</p>
+<p><b>回放</b>　完赛后自动保存。进入「回放」可自动播放、逐步查看或拖动进度条。中途保存的记录用于复盘，不能从某一步接着下。</p>
+</div>
+<button data-dismiss class="primary">知道了</button>
+</dialog>
+<dialog id="options">
+<h2>对局设置</h2>
+<label for="levelSetting">AI 难度</label>
+<select id="levelSetting"><option>初级</option><option>中级</option><option>高级</option></select>
+<p id="levelHint"></p>
+<label for="quota">每人挡板数</label>
+<div class="line"><button id="minus" aria-label="减少">−</button><input id="quota" type="number" min="1" max="72" step="1" required><button id="plus" aria-label="增加">＋</button></div>
+<p id="scope"></p>
+<label for="gameUrl">邀请用游戏网址（可选）</label>
+<input id="gameUrl" type="url" placeholder="https://example.com/game/">
+<p>默认使用当前页面地址。用本地文件打开时，可填入好友能访问的游戏页面网址。</p>
+<div class="line"><button data-dismiss>取消</button><button class="primary" id="save">保存设置</button></div>
+</dialog>
+<dialog id="victory">
+<canvas id="ribbons" aria-hidden="true"></canvas>
+<svg id="lossIcon" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28" fill="currentColor" opacity=".12" stroke="none"/><path d="M20 24l7 3m17-3-7 3M22 44q10-11 20 0" stroke-width="4"/></svg>
+<svg class="cup" viewBox="0 0 64 64" aria-hidden="true"><path d="M17 13H5Q5 35 24 35M47 13H59Q59 35 40 35" stroke="#e3a32b" stroke-width="5" fill="none"/><path fill="#ffbf34" d="M14 6H50Q50 36 36 41V51H46V57H18V51H28V41Q14 36 14 6"/><path fill="#fff6c1" d="M32 12L35 19L43 20L37 26L38 33L32 29L26 33L27 26L21 20L29 19Z"/></svg>
+<h2 id="congrats"></h2><p id="summary"></p>
+<button class="primary" id="again">再来一局</button>
+<div class="line"><button data-dismiss>查看棋盘</button><button id="exit">退出</button></div>
+</dialog>
+<dialog id="history"><div class="line"><h2 id="historyTitle">回放记录</h2><button class="close-btn" data-dismiss aria-label="关闭">×</button></div>
+<button id="snapshot">保存当前进度到本机</button><div id="list"></div><span id="recordMessage" role="status"></span></dialog>
+<dialog id="viewer">
+<div class="line"><h2>棋局回放</h2><button data-dismiss>退出回放</button></div>
+<div class="frame"><div class="board" id="film"></div></div>
+<div class="line"><b id="caption"></b><span id="progress"></span></div>
+<input type="range" id="seek" min="0" value="0" aria-label="回放进度">
+<div class="line"><button id="prev">上一步</button><button class="primary" id="play">自动播放</button><button id="next">下一步</button></div>
+</dialog>
+<div role="status" id="toast" hidden></div>
+<script src="game.js?v=guide1"></script></html>
